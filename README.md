@@ -51,63 +51,10 @@ For name-based discovery instead, place `model.py` at
 `LightGCNGSATrainer` into `recbole_gnn/trainer.py`. No model or trainer logic
 needs to change.
 
-## Alignment computation
-
-Let `E` be the concatenated layer-0 user/item embeddings and `P` the symmetric
-normalized adjacency of the original interaction graph. The smoothing direction
-is
-
-```text
-delta = P @ E - E
-```
-
-For each BPR triple, analytical diagnostic gradients are computed:
-
-```text
-c     = sigmoid(score_neg - score_pos) / batch_size
-g_pos = -c * propagated_user_embedding
-g_neg = +c * propagated_user_embedding
-
-a_pos = cosine(g_pos, delta[pos_item])
-a_neg = cosine(g_neg, delta[neg_item])
-```
-
-Positive and sampled-negative observations are accumulated with `index_add_`.
-The trainer finalizes them after the last batch of the epoch. Repeated item
-observations are averaged, and optional EMA smoothing is
-
-```text
-new = (1 - ema_rho) * old + ema_rho * current
-```
-
-`ema_rho` is therefore the update rate, not the decay.
-
-## Partition and graph augmentation
-
-The first epoch uses the degree partition because alignment has not yet been
-observed. The two retained strategies match the repository:
-
-- `split_strategy: degree`: `degree_k_threshold > 0` selects items at or above
-  the threshold as head; otherwise the highest-degree 20% are head.
-- `split_strategy: tau`: items with `item_alignment <= align_tau` are head and
-  items above the threshold are tail.
-
-After each configured refresh epoch, the completed alignment statistics update
-`popular_item_list`. The model then recomputes tail-to-head candidates from
-item co-interaction similarity `R.T @ R`. The next epoch's graph construction
-uses those candidates for cluster-matched tail-to-head item edges.
-
-The active edge-retention probabilities are not alignment based. GSA changes
-the partition and consequently the candidate dictionary and added edges.
-
 ## Fidelity notes
 
 - The model consumes RecBole `Interaction` batches and standard `USER_ID`,
   `ITEM_ID`, and `NEG_ITEM_ID` fields.
-- The forward pass averages propagated layers 1 through L; it does not average
-  the layer-0 embedding as the canonical LightGCN formulation commonly does.
-- Alignment smoothing uses the original graph and layer-0 embeddings even when
-  recommendation training uses the augmented graph.
 - Negative mixup remains configurable and is enabled in the supplied setting.
 - The trainer updates the partition only after all batches in the epoch, so the
   resulting partition is consumed by the following epoch.
