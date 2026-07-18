@@ -12,6 +12,8 @@ It is not a standalone training program. RecBole continues to own dataset
 loading, negative sampling, optimization, validation, checkpointing, and
 evaluation.
 
+The underlying framework is [RUCAIBox/RecBole-GNN](https://github.com/RUCAIBox/RecBole-GNN).
+
 ## Files
 
 - `model.py`: a `GeneralGraphRecommender` implementing the LightGCN-style
