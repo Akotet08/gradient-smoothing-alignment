@@ -1,7 +1,7 @@
 model: LightGCNGSA
 dataset: book-crossing
 
-# General (copied from the corresponding GALORE experiment configuration)
+# General RecBole configuration
 gpu_id: 0
 use_gpu: true
 seed: 0
@@ -30,7 +30,7 @@ eval_step: 5
 stopping_step: 10
 loss_decimal_place: 4
 
-# LightGCN/GALORE
+# LightGCN/GSA
 embedding_size: 64
 n_layers: 3
 eps: 0.1

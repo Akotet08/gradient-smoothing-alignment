@@ -1,4 +1,4 @@
-"""RecBole-compatible extraction of LightGCN + GSA + GALORE partition use."""
+"""RecBole-compatible LightGCN with GSA partitioning and graph augmentation."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from recbole_gnn.model.abstract_recommender import GeneralGraphRecommender
 
 
 class LightGCNGSA(GeneralGraphRecommender):
-    """The LightGCN-style path used inside GALORE, exposed as a RecBole model."""
+    """LightGCN-style recommendation with gradient–smoothing alignment."""
 
     input_type = InputType.PAIRWISE
 
@@ -135,7 +135,7 @@ class LightGCNGSA(GeneralGraphRecommender):
         reg_loss = self.reg_loss(u, pos, require_pow=self.require_pow)
         loss = mf_loss + self.reg_weight * reg_loss
 
-        # Exact diagnostic path from GALORE.calculate_loss.
+        # Analytical gradient–smoothing alignment diagnostic.
         with torch.no_grad():
             ego = torch.cat(
                 [self.embedding_dict["user_emb"], self.embedding_dict["item_emb"]], dim=0

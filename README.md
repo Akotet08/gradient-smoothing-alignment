@@ -1,11 +1,11 @@
-# Gradient–Smoothing Alignment for LightGCN/GALORE
+# Gradient–Smoothing Alignment for LightGCN
 
-This directory is a small, RecBole-compatible extraction of the implementation
-used in `recbole_gnn/model/general_recommender/galore.py`. It retains the path
+This directory is a small, RecBole-compatible implementation of
+gradient–smoothing alignment for LightGCN. It retains the path
 
 ```text
 LightGCN-style propagation -> GSA statistics -> head/tail partition
-                           -> GALORE tail-to-head graph augmentation
+                           -> tail-to-head graph augmentation
 ```
 
 It is not a standalone training program. RecBole continues to own dataset
@@ -15,12 +15,12 @@ evaluation.
 ## Files
 
 - `model.py`: a `GeneralGraphRecommender` implementing the LightGCN-style
-  GALORE forward pass, BPR loss, GSA computation, degree/tau partitioning,
+  forward pass, BPR loss, GSA computation, degree/tau partitioning,
   candidate recomputation, and graph augmentation.
 - `trainer.py`: a minimal copy of the repository's RecBole training loop with
   explicit `begin_epoch` and `finalize_gsa_epoch` calls.
-- `config.yaml`: the necessary Book-Crossing GALORE/RecBole fields copied from
-  the experiment configuration, with only fields used by this extraction added.
+- `config.yaml`: the necessary Book-Crossing GSA/RecBole fields, with only
+  fields used by this implementation retained.
 
 ## Use inside the existing framework
 
@@ -61,8 +61,7 @@ is
 delta = P @ E - E
 ```
 
-For each BPR triple, the same analytical diagnostic gradients used in GALORE
-are computed:
+For each BPR triple, analytical diagnostic gradients are computed:
 
 ```text
 c     = sigmoid(score_neg - score_pos) / batch_size
@@ -83,7 +82,7 @@ new = (1 - ema_rho) * old + ema_rho * current
 
 `ema_rho` is therefore the update rate, not the decay.
 
-## Partition and GALORE consumption
+## Partition and graph augmentation
 
 The first epoch uses the degree partition because alignment has not yet been
 observed. The two retained strategies match the repository:
@@ -94,23 +93,21 @@ observed. The two retained strategies match the repository:
   items above the threshold are tail.
 
 After each configured refresh epoch, the completed alignment statistics update
-`popular_item_list`. GALORE then recomputes tail-to-head candidates from
+`popular_item_list`. The model then recomputes tail-to-head candidates from
 item co-interaction similarity `R.T @ R`. The next epoch's graph construction
 uses those candidates for cluster-matched tail-to-head item edges.
 
-The active GALORE edge-retention probabilities are not alignment based. GSA
-changes the partition and consequently the candidate dictionary and added
-edges. This distinction is preserved here.
+The active edge-retention probabilities are not alignment based. GSA changes
+the partition and consequently the candidate dictionary and added edges.
 
 ## Fidelity notes
 
 - The model consumes RecBole `Interaction` batches and standard `USER_ID`,
   `ITEM_ID`, and `NEG_ITEM_ID` fields.
-- The forward pass averages propagated layers 1 through L, as GALORE does; it
-  does not average the layer-0 embedding as the standalone LightGCN class does.
+- The forward pass averages propagated layers 1 through L; it does not average
+  the layer-0 embedding as the canonical LightGCN formulation commonly does.
 - Alignment smoothing uses the original graph and layer-0 embeddings even when
   recommendation training uses the augmented graph.
-- Negative mixup remains enabled by configuration because it is active in the
-  original GALORE training path.
+- Negative mixup remains configurable and is enabled in the supplied setting.
 - The trainer updates the partition only after all batches in the epoch, so the
   resulting partition is consumed by the following epoch.
