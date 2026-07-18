@@ -1,0 +1,78 @@
+model: LightGCNGSA
+dataset: book-crossing
+
+# General (copied from the corresponding GALORE experiment configuration)
+gpu_id: 0
+use_gpu: true
+seed: 0
+state: ERROR
+reproducibility: true
+data_path: [PATH_TO_DATASET]
+checkpoint_dir: saved
+show_progress: true
+save_dataset: false
+dataset_save_path: null
+save_dataloaders: false
+dataloaders_save_path: null
+log_wandb: true
+wandb_project: [PROJECT_NAME]
+shuffle: true
+eval_type: EvaluatorType.RANKING
+device: cuda
+enable_sparse: false
+
+# Training
+epochs: 500
+train_batch_size: 8192
+learner: adam
+learning_rate: 0.02
+eval_step: 5
+stopping_step: 10
+loss_decimal_place: 4
+
+# LightGCN/GALORE
+embedding_size: 64
+n_layers: 3
+eps: 0.1
+require_pow: true
+reg_weight: 1.0e-4
+drop_rate: 0.1
+negative_mixup: true
+
+# Head/tail partition. `tau` is the alignment strategy used in the repository.
+split_strategy: tau
+split_update_interval: 1
+degree_k_threshold: 20
+separation_rate: 0.1
+align_tau: 0.05
+ema_rho: 1.0
+top_k_head_candidates: 10
+edge_num: 2
+n_clusters: 3
+
+# Evaluation
+eval_args:
+  split:
+    RS: [0.8, 0.1, 0.1]
+  group_by: user
+  order: RO
+  mode: full
+repeatable: false
+metrics: [NDCG, Hit, DegreeHit, DegreeNDCG, MAP, MRR]
+topk: [10, 20]
+valid_metric: NDCG@10
+valid_metric_bigger: true
+eval_batch_size: 54108160
+metric_decimal_place: 8
+
+# Dataset fields
+USER_ID_FIELD: user_id
+ITEM_ID_FIELD: item_id
+RATING_FIELD: rating
+LABEL_FIELD: label
+NEG_PREFIX: neg_
+load_col:
+  inter: [user_id, item_id, rating]
+filter_inter_by_user_or_item: true
+normalize_all: true
+user_inter_num_interval: '[10,inf)'
