@@ -1,12 +1,7 @@
-# Gradient–Smoothing Alignment for LightGCN
+# Beyond Node Degree: Learning-Driven Tailness for Graph Collaborative Filtering
 
 This directory is a small, RecBole-compatible implementation of
-gradient–smoothing alignment for LightGCN. It retains the path
-
-```text
-LightGCN-style propagation -> GSA statistics -> head/tail partition
-                           -> tail-to-head graph augmentation
-```
+gradient–smoothing alignment for LightGCN.
 
 It is not a standalone training program. RecBole continues to own dataset
 loading, negative sampling, optimization, validation, checkpointing, and
