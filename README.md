@@ -3,9 +3,7 @@
 This directory is a small, RecBole-compatible implementation of
 gradient–smoothing alignment for LightGCN.
 
-It is not a standalone training program. RecBole continues to own dataset
-loading, negative sampling, optimization, validation, checkpointing, and
-evaluation.
+It is not a standalone training program. It is meant to be used with RecBole.
 
 The underlying framework is [RUCAIBox/RecBole-GNN](https://github.com/RUCAIBox/RecBole-GNN).
 
@@ -47,11 +45,3 @@ For name-based discovery instead, place `model.py` at
 `recbole_gnn/model/general_recommender/lightgcngsa.py` and export or copy
 `LightGCNGSATrainer` into `recbole_gnn/trainer.py`. No model or trainer logic
 needs to change.
-
-## Fidelity notes
-
-- The model consumes RecBole `Interaction` batches and standard `USER_ID`,
-  `ITEM_ID`, and `NEG_ITEM_ID` fields.
-- Negative mixup remains configurable and is enabled in the supplied setting.
-- The trainer updates the partition only after all batches in the epoch, so the
-  resulting partition is consumed by the following epoch.
